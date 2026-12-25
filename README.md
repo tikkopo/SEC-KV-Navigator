@@ -1,4 +1,4 @@
-# SEC-KV Navigator (v3.0) — Streaming Attention Cache & 13.5x TTFT Acceleration
+# SEC-KV Navigator (v3.0) — Streaming Attention Cache & 13.3x TTFT Acceleration
 **Zero-recomputation associative memory, barcode pruning (`99.3%`), and direct KV-cache injection for causal language models (`Qwen3-4B`) with `0%` weight modifications.**
 
 * **Author of the concept and architecture:** Alexander Yu. Guzhov (Angarsk, Russia), 2026.
@@ -8,7 +8,7 @@
 
 ## 20-Second Glossary (Self-Contained Terminology)
 
-Because the foundational repositories (*SEC-Hourglass* and *SEC-Teleport*) are currently private, here is a quick guide to the core terms used below:
+The foundational open-core prototype is available at [SEC-Hourglass (v1.5)](https://github.com/tikkopo/SEC-Hourglass), here is a quick guide to the core terms used below:
 
 * **World A & World B:** **World A** is an early transformer layer (surface syntax/language shell, e.g., Layer 6). **World B** is the middle semantic equator of the model (~50% depth, e.g., Layer 18).
 * **Layer Self-Derivative ($\Delta_{\text{self}}$):** Subtracting normalized World A activations from World B activations ($\text{norm}(v_B - v_A)$ without the initial BOS token). This cancels out surface language noise and isolates a pure semantic fingerprint from a single text chunk without needing contrast pairs.
@@ -26,7 +26,7 @@ On a consumer **NVIDIA RTX 3080 (10 GB VRAM)**, loading `Qwen3-4B` in `fp16` tak
 
 1. **Zero-Recomputation Streaming Ingestion:** Because causal self-attention masks never alter past token states, incoming chat turns or document chunks are encoded **only once**. Past chunks are never recomputed as the stream grows.
 2. **Autonomous Roofs & `95.3%` Index Compression:** Over 150 streaming text chunks (`5,312` tokens), SEC grows just **`7` orthogonal Roofs** and compresses the remaining **143 chunks into pointer Recipes (`~75 KB` total index size)**.
-3. **Barcode Pruning (`99.3%`) & `13.5x` Faster TTFT:** On a query, the Roof Barcode (`[░░░░░░█]`) filters out `99.3%` of irrelevant chunks in microseconds, loads **only the single resonant KV-chunk (`~5 MB`)** into GPU VRAM, and injects it directly into `past_key_values`—cutting TTFT from **`1678.3 ms` down to `124.6 ms` (`13.5x` speedup)** with **`100%` exact fact recall**.
+3. **Barcode Pruning (`99.3%`) & `13.3x` Faster TTFT:** On a query, the Roof Barcode (`[░░░░░░█]`) filters out `99.3%` of irrelevant chunks in microseconds, loads **only the single resonant KV-chunk (`~5 MB`)** into GPU VRAM, and injects it directly into `past_key_values`—cutting TTFT from **`1658.6 ms` down to `124.9 ms` (`13.3x` speedup)** with **`100%` exact fact recall**.
 
 ---
 
@@ -52,7 +52,7 @@ On a consumer **NVIDIA RTX 3080 (10 GB VRAM)**, loading `Qwen3-4B` in `fp16` tak
 | **SEC Navigation Index (`Roofs + Recipes`)** | 150 full vectors (`1.50 MB`) | **7 Roofs + Recipes (`~75 KB`)** | **`95.3%` index memory compression** |
 | **Active GPU VRAM per Query** | Full context KV-cache | **1 resonant KV-chunk (`~5 MB`)** | Prevents `CUDA OOM` on 10 GB GPUs |
 | **Search Space Pruned at Inference** | 0% (brute-force prefill) | **`99.3%` skipped** (`1/150` chunks) | Filtered instantly via Barcode (`[░░░░░░█]`) |
-| **Time To First Token (TTFT)** | `1678.3 ms` | **`124.6 ms`** | **`13.5x` faster response start** |
+| **Time To First Token (TTFT)** | `1658.6 ms` | **`.9 ms`** | **`13.3x` faster response start** |
 | **Needle-in-a-Haystack Recall (`Banana-774`)** | 100% | **100% Exact Match** | Native KV-chunk injected into Attention |
 | **Off-Topic Safety (`"What is 2 + 2?"`)** | Normal (`"4"`) | **Bypassed (`"4"`, `48.7 ms`)** | **"Do No Harm" (`A * 1.0 = A`)** verified |
 | **Base LLM Weight Modifications** | — | **`0%` (Frozen Weights)** | Plug-and-play compatibility |
@@ -94,7 +94,7 @@ The architecture, algorithms, terminology (*SEC-Hourglass*, *Semantic Roofs $L_s
 
 ## Краткий словарь терминов (за 20 секунд)
 
-Поскольку базовые репозитории (*SEC-Hourglass* и *SEC-Teleport*) в настоящее время закрыты, ниже приведена расшифровка ключевых понятий:
+Базовый прототип с открытым ядром доступен по адресу [SEC-Hourglass (v1.5)](https://github.com/tikkopo/SEC-Hourglass), ниже приведена расшифровка ключевых понятий:
 
 * **Мир A и Мир B:** **Мир A** — ранний слой трансформера (поверхностный синтаксис и языковая оболочка, например, Слой 6). **Мир B** — смысловой экватор модели (~50% глубины сети, например, Слой 18).
 * **Самопроизводная слоёв ($\Delta_{\text{self}}$):** вычитание нормированных активаций Мира A из Мира B ($\text{norm}(v_B - v_A)$ без стартового BOS-токена). Это устраняет шум языковой оболочки и выделяет чистый смысловой отпечаток из одного фрагмента текста без парных примеров.
@@ -112,7 +112,7 @@ The architecture, algorithms, terminology (*SEC-Hourglass*, *Semantic Roofs $L_s
 
 1. **Потоковая запись без пересчёта прошлого:** благодаря каузальной маске внимания старые фрагменты текста никогда не меняют свои внутренние состояния. Новые реплики чата или абзацы документа кодируются **ровно один раз**.
 2. **Автономные Крыши и сжатие индекса на `95.3%`:** на потоке из 150 фрагментов текста (`5 312` токенов) система сама выращивает всего **`7` ортогональных Крыш**, а остальные **143 фрагмента упаковывает в компактные Рецепты (весь индекс весит `~75 КБ`)**.
-3. **Отсев штрих-кодом (`99.3%`) и ускорение TTFT в `13.5` раза:** при поступлении вопроса штрих-код (`[░░░░░░█]`) за микросекунды отсекает `99.3%` лишних фрагментов, загружает в видеокарту **только один резонирующий KV-блок (`~5 МБ`)** и подставляет его напрямую в `past_key_values` — сокращая TTFT с **`1678.3 мс` до `124.6 мс` (ускорение в `13.5` раза)** при **`100%` точном извлечении скрытого факта**.
+3. **Отсев штрих-кодом (`99.3%`) и ускорение TTFT в `13.5` раза:** при поступлении вопроса штрих-код (`[░░░░░░█]`) за микросекунды отсекает `99.3%` лишних фрагментов, загружает в видеокарту **только один резонирующий KV-блок (`~5 МБ`)** и подставляет его напрямую в `past_key_values` — сокращая TTFT с **`1658.6 мс` до `124.9 мс` (ускорение в `13.3` раза)** при **`100%` точном извлечении скрытого факта**.
 
 ---
 
@@ -138,7 +138,7 @@ The architecture, algorithms, terminology (*SEC-Hourglass*, *Semantic Roofs $L_s
 | **Индекс навигации УЭК (`Крыши + Рецепты`)** | 150 полных векторов (`1.50 МБ`) | **7 Крыш + Рецепты (`~75 КБ`)** | **Сжатие индексной памяти на `95.3%`** |
 | **Активный расход VRAM при ответе** | Весь KV-кэш документа | **1 резонирующий KV-блок (`~5 МБ`)** | Исключает `CUDA OOM` на картах 8–10 ГБ |
 | **Отсев при поиске ответа** | 0% (полный перебор) | **`99.3%` отсеяно** (`1/150` фрагм.) | Мгновенный фильтр по штрих-коду (`[░░░░░░█]`) |
-| **Время до первого токена (TTFT)** | `1678.3 мс` | **`124.6 мс`** | **Ускорение старта ответа в `13.5` раза** |
+| **Время до первого токена (TTFT)** | `1658.6 мс` | **`124.9 мс`** | **Ускорение старта ответа в `13.3` раза** |
 | **Поиск «Иголки в стоге сена» (`Banana-774`)** | 100% | **100% точное совпадение** | Родной KV-блок подан напрямую в Attention |
 | **Безопасность на чужом вопросе (`«What is 2 + 2?»`)** | Штатно (`«4»`) | **Шлюз открыт (`«4»`, `48.7 мс`)** | Принцип **«Не навреди» (`A * 1.0 = A`)** |
 | **Изменение весов базовой LLM** | — | **`0%` (заморожены)** | Совместимо с любыми готовыми моделями |
