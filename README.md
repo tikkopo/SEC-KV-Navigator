@@ -1,4 +1,6 @@
 # SEC-KV Navigator (v3.0) — Streaming Attention Cache & 13.3x TTFT Acceleration
+[![DOI](https://zenodo.org)](https://doi.org/10.5281/zenodo.25645792)
+
 **Zero-recomputation associative memory, barcode pruning (`99.3%`), and direct KV-cache injection for causal language models (`Qwen3-4B`) with `0%` weight modifications.**
 
 * **Author of the concept and architecture:** Alexander Yu. Guzhov (Angarsk, Russia), 2026.
