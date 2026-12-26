@@ -76,7 +76,7 @@ On a consumer **NVIDIA RTX 3080 (10 GB VRAM)**, loading `Qwen3-4B` in `fp16` tak
 
 © 2026 Alexander Yu. Guzhov (Angarsk, Russia). All rights reserved.
 
-The architecture, algorithms, terminology (*SEC-Hourglass*, *Semantic Roofs $L_s$*, *Layer Self-Derivative*, *KV-Dwellings*, *SEC-KV Navigator*), and benchmark methodology presented in this repository are proprietary research works. The implementation (`SEC-KV-Navigator.py`) is currently maintained in a private repository for intellectual property protection and upcoming academic publication.
+The architecture, algorithms, terminology (*SEC-Hourglass*, *Semantic Roofs* $L_s$, *Layer Self-Derivative*, *KV-Dwellings*, *SEC-KV Navigator*), and benchmark methodology presented in this repository are proprietary research works. The implementation (`SEC-KV-Navigator.py`) is currently maintained in a private repository for intellectual property protection and upcoming academic publication.
 
 * **Commercial Licensing & Integration:** Available upon direct agreement with the author.
 * **Academic & Non-Exclusive Research Access:** Researchers and reviewers may contact the author directly for verification or collaboration inquiries.
@@ -162,7 +162,7 @@ The architecture, algorithms, terminology (*SEC-Hourglass*, *Semantic Roofs $L_s
 
 © 2026 Гужов Александр Юрьевич (г. Ангарск, Россия). Все права защищены.
 
-Архитектура, алгоритмы, терминология (*SEC-Hourglass / Дом Смыслов*, *Крыши-детекторы $L_s$*, *Самопроизводная слоёв*, *KV-Жилища*, *SEC-KV Navigator*) и методика тестирования, представленные в данном репозитории, являются объектами интеллектуальной собственности автора. Исходный код (`SEC-KV-Navigator.py`) в настоящее время размещён в приватном репозитории в целях защиты интеллектуальной собственности и подготовки научных публикаций.
+Архитектура, алгоритмы, терминология (*SEC-Hourglass / Дом Смыслов*, *Крыши-детекторы* $L_s$, *Самопроизводная слоёв*, *KV-Жилища*, *SEC-KV Navigator*) и методика тестирования, представленные в данном репозитории, являются объектами интеллектуальной собственности автора. Исходный код (`SEC-KV-Navigator.py`) в настоящее время размещён в приватном репозитории в целях защиты интеллектуальной собственности и подготовки научных публикаций.
 
 * **Коммерческое лицензирование и интеграция:** предоставляются на основании прямого соглашения с автором (неисключительные права / коммерческая лицензия).
 * **Научное сотрудничество и рецензирование:** исследователи и рецензенты могут связаться с автором напрямую для верификации результатов или совместных публикаций.
