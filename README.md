@@ -52,7 +52,7 @@ On a consumer **NVIDIA RTX 3080 (10 GB VRAM)**, loading `Qwen3-4B` in `fp16` tak
 | **SEC Navigation Index (`Roofs + Recipes`)** | 150 full vectors (`1.50 MB`) | **7 Roofs + Recipes (`~75 KB`)** | **`95.3%` index memory compression** |
 | **Active GPU VRAM per Query** | Full context KV-cache | **1 resonant KV-chunk (`~5 MB`)** | Prevents `CUDA OOM` on 10 GB GPUs |
 | **Search Space Pruned at Inference** | 0% (brute-force prefill) | **`99.3%` skipped** (`1/150` chunks) | Filtered instantly via Barcode (`[░░░░░░█]`) |
-| **Time To First Token (TTFT)** | `1658.6 ms` | **`.9 ms`** | **`13.3x` faster response start** |
+| **Time To First Token (TTFT)** | `1658.6 ms` | **`124.9 ms`** | **`13.3x` faster response start** |
 | **Needle-in-a-Haystack Recall (`Banana-774`)** | 100% | **100% Exact Match** | Native KV-chunk injected into Attention |
 | **Off-Topic Safety (`"What is 2 + 2?"`)** | Normal (`"4"`) | **Bypassed (`"4"`, `48.7 ms`)** | **"Do No Harm" (`A * 1.0 = A`)** verified |
 | **Base LLM Weight Modifications** | — | **`0%` (Frozen Weights)** | Plug-and-play compatibility |
