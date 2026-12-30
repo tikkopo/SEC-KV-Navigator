@@ -73,6 +73,21 @@ For continuity with the initial preprint ([DOI: 10.5281/zenodo.25645792](https:/
 
 ![SEC-KV Navigator v3.0 Benchmark EN](sec_qwen3_benchmark_en.png)
 
+## Engineering FAQ: 2 Most Common Architecture Questions
+
+### 1. Isn't KV-cache already computed once? What physically changes here?
+In standard inference, Key/Value tensors are indeed computed once during prefill, but two hardware bottlenecks remain:
+* **VRAM lock-in:** The entire growing KV-cache stays pinned inside expensive GPU VRAM for the lifetime of the session.
+* **Full-cache scan per token:** Every newly generated token must attend across 100% of cached history through GPU tensor cores (`O(N)` memory bandwidth bottleneck).
+
+**What SEC-KV Navigator physically does:** It offloads cold `fp16` KV-blocks from GPU VRAM to host RAM/NVMe (`0 MB` idle VRAM) and uses a semantic barcode to selectively load and attend to **only 1-3 relevant blocks (`~5-15 MB`)** per query, skipping `99.7%` of the archive without re-computation.
+
+### 2. Does this break existing inference optimizations (FlashAttention, vLLM PagedAttention, GQA, Speculative Decoding)?
+**No - it is completely orthogonal and stacks with them.**
+* **FlashAttention / PagedAttention (vLLM) / GQA** optimize *how* attention matrix math and memory paging execute inside GPU VRAM on the active window.
+* **Speculative Decoding (DFlash2, Medusa, Eagle)** accelerates token drafting during the generation loop.
+* **SEC-KV Navigator** operates **one layer above** - selecting *which* 1-3 memory blocks enter the active attention window in the first place (shrinking a 12k-100k token history down to ~200-600 relevant tokens). Inside that compact window, your existing attention kernels and drafters run natively at full speed on a fraction of the data.
+
 ---
 
 # SEC-KV Navigator (v4.0): ускорение первого токена в 120.0 раз, составные Multi-Node запросы и живой рост потока на замороженных LLM
@@ -150,6 +165,21 @@ SEC-KV Navigator выгружает холодный `fp16` KV-кэш из до�
 Для преемственности с первой версией препринта ([DOI: 10.5281/zenodo.25645792](https://doi.org/10.5281/zenodo.25645792)) сохранены замеры версии **v3.0** на потоке `150` фрагментов (`5 312` токенов, секретный код `Banana-774`): ускорение TTFT в **`13.3` раза** (`1658.6 мс` $\rightarrow$ `124.9 мс`), отсев **`99.3%`** контекста по штрих-коду и сжатие индекса на **`95.3%`** (`71.2 КБ` индекс против `748.30 МБ` холодного KV-архива).
 
 ![SEC-KV Navigator v3.0 Benchmark RU](sec_qwen3_benchmark_ru.png)
+
+## Инженерный FAQ: ответы на 2 самых частых вопроса
+
+### 1. Разве классический KV-кэш и так не считается один раз? Что здесь меняется физически?
+В стандартном инференсе тензоры Key и Value действительно вычисляются один раз при чтении промпта, но остаются два жёстких аппаратных ограничения:
+* **Привязка к видеопамяти:** весь растущий KV-кэш намертво занимает дорогую VRAM видеокарты на протяжении всей сессии.
+* **Полный перебор на каждом шаге:** при генерации каждого нового слова механизм внимания вынужден прогонять через тензорные ядра GPU 100% накопленной истории (упор в пропускную способность памяти `O(N)`).
+
+**Что физически делает SEC-KV Navigator:** система выгружает холодные `fp16` KV-блоки из видеопамяти GPU в системную ОЗУ/NVMe (`0 МБ` расхода VRAM в простое) и по смысловому штрих-коду избирательно подгружает в внимание **только 1-3 нужных блока (`~5-15 МБ`)** под конкретный запрос, отсекая `99.7%` архива без пересчёта.
+
+### 2. Не отвалятся ли при этом привычные техники ускорения (FlashAttention, vLLM PagedAttention, GQA, Speculative Decoding)?
+**Нет - подход полностью ортогонален им и работает в связке.**
+* **FlashAttention / PagedAttention (vLLM) / GQA** оптимизируют *сам процесс* вычисления матриц внимания и разметку страниц памяти внутри GPU на текущем рабочем окне.
+* **Speculative Decoding (DFlash2, Medusa, Eagle)** ускоряет *печатание* следующих токенов на этапе генерации ответа.
+* **SEC-KV Navigator** работает **этажом выше** - на уровне отбора памяти до запуска внимания, сужая рабочее окно с 12 000-100 000 токенов до 1-3 целевых блоков (~200-600 токенов). Внутри этого компактного окна ваши штатные ядра внимания и драфтеры работают без изменений, просто на в 100 раз меньшем объёме данных.
 
 ---
 
