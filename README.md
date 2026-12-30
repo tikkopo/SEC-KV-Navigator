@@ -10,6 +10,21 @@
 
 ---
 
+## Scale Economics: Edge to Enterprise
+
+SEC-KV Navigator offloads cold `fp16` KV-cache from expensive GPU VRAM to host RAM/NVMe and selectively loads only the 1-3 relevant memory blocks (`~5-15 MB`) per query via semantic barcode - without modifying model weights (`0%` fine-tuning) or degrading precision.
+
+| Resource / Metric | Standard `fp16` Full-Attention | **SEC-KV Navigator (`v4.0` Stand)** | Projected Impact at Scale (1,000 Concurrent 12k-32k Sessions) |
+| :--- | :--- | :--- | :--- |
+| **Time-To-First-Token (`TTFT`)** | `~14.0 s` (grows linearly/quadratically with history) | **`~0.11-0.12 s`** (`O(1)` lookup via semantic barcode) | **Up to `120x` lower latency** - instant responses even at 300+ turns |
+| **GPU Memory (`VRAM` per session)** | `~1.5-4.0 GB` locked in GPU VRAM per active user | **`0 MB` idle VRAM** (`~5-15 MB` loaded on demand) | Frees **1.5-4.0 TB of H100/A100 VRAM** (cold KV stays in cheap RAM/NVMe) |
+| **Compute (`Prefill & Attention`)** | Scans 100% of cached context on every step | **Prunes `99.7%` of archive** (attends only to 1-3 blocks) | Cuts GPU compute load and power draw by **two orders of magnitude** |
+| **Precision & Recall** | Forces `INT4/Q4` KV quantization or context truncation | **Native `fp16` states** (`100%` needle-in-a-haystack recall) | Zero quality loss across distant multi-hop facts (`~7,000` tokens apart) |
+| **Deployment Cost (`CAPEX`)** | Requires pretraining from scratch (MLA) or LoRA training | **`0%` training** (drop-in over frozen `safetensors`) | **Zero GPU training budget** when adopting new base models |
+| **Stack Compatibility** | Replaces core attention kernels or training pipeline | **Orthogonal routing layer** above attention kernels | Fully compatible with **FlashAttention**, **PagedAttention (vLLM)**, and speculative decoding |
+
+> **Current Status:** Verified R&D benchmark & PoC stand (`Qwen3-4B fp16` on NVIDIA RTX 3080 10GB). Built as a ready-to-integrate architectural solution - open to R&D partnerships, pilot integration with engineering teams, and commercial licensing.
+
 ## 20-Second Glossary (For First-Time Readers)
 
 The foundational open-core prototype is available at [SEC-Hourglass (v1.5)](https://github.com/tikkopo/SEC-Hourglass). Here is a quick guide to the core terms used below:
@@ -71,6 +86,21 @@ For continuity with the initial preprint ([DOI: 10.5281/zenodo.25645792](https:/
 * **Открытое базовое ядро (исходный код v1.5):** [SEC-Hourglass на GitHub](https://github.com/tikkopo/SEC-Hourglass)
 
 ---
+
+## Масштаб экономии: от одиночной GPU до промышленных кластеров
+
+SEC-KV Navigator выгружает холодный `fp16` KV-кэш из дорогой видеопамяти GPU в системную ОЗУ/NVMe и избирательно подгружает в внимание только 1-3 целевых блока памяти (`~5-15 МБ`) по смысловому штрих-коду - без изменения весов модели (`0%` дообучения) и без потери точности.
+
+| Ресурс / Метрика | Классический `fp16` Full-Attention | **SEC-KV Navigator (стенд `v4.0`)** | Прогноз эффекта при масштабировании (1 000 активных сессий по 12k-32k токенов) |
+| :--- | :--- | :--- | :--- |
+| **Время до первого слова (`TTFT`)** | `~14.0 с` (растёт с длиной истории диалога) | **`~0.11-0.12 с`** (поиск `O(1)` по штрих-коду) | **Задержка ниже до `120x`** - мгновенный отклик на 300-м и 1000-м сообщении |
+| **Видеопамять (`VRAM` на сессию)** | `~1.5-4.0 ГБ` занято в VRAM под каждого пользователя | **`0 МБ` в простое** (`~5-15 МБ` только в момент запроса) | Высвобождает **1.5-4.0 ТБ дорогой VRAM H100/A100** (холодный кэш лежит в дешёвой ОЗУ/NVMe) |
+| **Вычисления (`Prefill и Attention`)** | Перебирает 100% токенов кэша на каждом шаге | **Отсев `99.7%` архива** (работа только с 1-3 блоками) | Снижает нагрузку на тензорные ядра и энергопотребление на **два порядка** |
+| **Точность и память фактов** | Приходится резать кэш до `INT4/Q4` или обрезать историю | **Нативный `fp16`** (`100%` точность поиска фактов) | Нулевая потеря качества на составных вопросах через весь документ (`~7 000` токенов) |
+| **Затраты на внедрение (`CAPEX`)** | Требует претрейна с нуля (MLA) или дообучения (LoRA) | **`0%` обучения** (поверх замороженных `safetensors`) | **Нулевой бюджет на обучение GPU** при переходе на новые базовые модели |
+| **Совместимость со стеком** | Требует переписывать ядра внимания или пайплайн обучения | **Ортогональный слой маршрутизации** над ядрами внимания | Полностью совместим с **FlashAttention**, **PagedAttention (vLLM)** и спекулятивным декодингом |
+
+> **Текущий статус:** Подтверждённый R&D-бенчмарк и рабочий стенд (`Qwen3-4B fp16` на NVIDIA RTX 3080 10GB). Готовое архитектурное решение для совместного внедрения с инженерными командами заказчика - открыты к R&D-партнёрству, пилотной интеграции и коммерческому лицензированию.
 
 ## Словарь терминов за 20 секунд
 
