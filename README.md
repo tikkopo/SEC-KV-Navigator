@@ -34,6 +34,7 @@ The foundational open-core prototype is available at [SEC-Hourglass (v1.5)](http
 * **KV-Dwellings:** Untouched full-precision (`fp16`) `Key` and `Value` tensors (`past_key_values`) computed once per causal fragment and offloaded from GPU VRAM to host RAM/SSD (`0 MB` idle VRAM footprint).
 * **Multi-Node Resonance & Live Append (New in v4.0):** Single-pass barcode resonance capable of simultaneously activating multiple disjoint facts across distant parts of a document (`Multi-Node` composite queries) and appending new messages on the fly with **zero re-computation of past tokens**.
 * **"Do No Harm" Principle ($A \cdot 1.0 = A$):** Base LLM weights remain completely frozen (`0%` modifications). On off-topic queries outside the Roof basis, the SEC gate opens completely (`bypass`) for native, undistorted inference.
+* Deciphering of an abbreviation. **Smart Evolutionary Cash (SEC)**, abbreviation is written in Russian **Умно-Эволюционный Кэш (УЭК)** 
 
 ---
 
